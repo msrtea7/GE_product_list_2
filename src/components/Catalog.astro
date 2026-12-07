@@ -1,0 +1,61 @@
+---
+// 产品区：搜索、品类栏、产品网格。
+// 首屏的卡片在构建时就是静态 HTML（无需请求 JSON、无加载占位），
+// 浏览器只负责筛选、翻页和语言切换。
+import { cardHTML } from "../lib/cards.js";
+
+const { products = [] } = Astro.props;
+
+const categories = [];
+const seen = new Set();
+for (const product of products) {
+  if (seen.has(product.category)) continue;
+  seen.add(product.category);
+  categories.push({
+    id: product.category,
+    zh: product.category_zh || product.category,
+    en: product.category,
+  });
+}
+
+const gridHTML = products.map((product) => cardHTML(product, "zh")).join("");
+---
+
+<section class="catalog" id="catalog" aria-label="产品">
+  <div class="catalog-controls">
+    <label class="search-field" for="productSearch">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+        <path d="m16 16 4.5 4.5"></path>
+      </svg>
+      <input id="productSearch" type="search" autocomplete="off" aria-label="搜索产品" />
+    </label>
+    <div class="category-reel" id="categoryReel" aria-label="按品类筛选产品">
+      <button
+        class="category-chip"
+        type="button"
+        data-category="__all__"
+        data-zh="全部"
+        data-en="ALL"
+        aria-pressed="true">全部</button
+      >
+      {
+        categories.map((category) => (
+          <button
+            class="category-chip"
+            type="button"
+            data-category={category.id}
+            data-zh={category.zh}
+            data-en={category.en}
+            aria-pressed="false"
+          >
+            {category.zh}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="product-stage" id="productStage">
+    <div class="product-grid" id="productGrid" aria-live="polite" set:html={gridHTML} />
+  </div>
+</section>

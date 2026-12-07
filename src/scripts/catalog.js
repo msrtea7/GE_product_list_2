@@ -1,13 +1,15 @@
-// 产品区：品类筛选、搜索、产品卡片渲染，以及横向翻页
+// 产品区：品类筛选、搜索、横向翻页，以及语言切换后的文字刷新。
+// 首屏卡片是 Astro 构建时输出的静态 HTML，这里不再请求数据、也不重绘首屏。
 import { state } from "./state.js";
-import { formatPrice, matchesQuery, productName } from "./data.js";
+import { matchesQuery } from "./data.js";
+import { cardHTML, formatPrice, productName } from "../lib/cards.js";
 
-const IMAGE_BASE = "public/images/product/";
 const ALL_KEY = "__all__"; // "全部" 按钮的 data-category 值
+const SEARCH_DEBOUNCE = 120; // 连续输入时合并翻页，避免每敲一个字都重新排一次列表
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export function initCatalog(root) {
+export function initCatalog(root, initialProducts = []) {
   const searchInput = root.querySelector("#productSearch");
   const categoryReel = root.querySelector("#categoryReel");
   const productStage = root.querySelector("#productStage");
@@ -16,6 +18,7 @@ export function initCatalog(root) {
   let shown = []; // 页面上当前展示的产品列表，用来判断搜索/切换后列表是否真的变了
   let flip = null; // 进行中的横向翻页：{ key, products, scroll, outgoing, p, to }
   let tweenId = 0;
+  let searchTimer = 0;
 
   /*
    * 滚动规则：
@@ -31,7 +34,10 @@ export function initCatalog(root) {
 
   searchInput.addEventListener("input", () => {
     // 搜索结果变化时同样横向滑动过渡；列表没变则不动
-    flipTo({ key: currentKey(), turn: 1, scroll: false, duration: 360 });
+    clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      flipTo({ key: currentKey(), turn: 1, scroll: false, duration: 360 });
+    }, SEARCH_DEBOUNCE);
   });
 
   // 点击搜索框任意位置都自己聚焦，并阻止浏览器为聚焦而滚动页面（移动端尤其明显）
@@ -90,40 +96,15 @@ export function initCatalog(root) {
     }, 350);
   });
 
-  function buildCategories() {
-    const unique = new Map();
-    for (const product of state.products) {
-      if (!unique.has(product.category)) {
-        unique.set(product.category, {
-          id: product.category,
-          zh: product.category_zh,
-          en: product.category,
-        });
-      }
-    }
-
-    categoryKeys = [ALL_KEY, ...unique.keys()];
-    categoryReel.replaceChildren();
-    categoryReel.append(createChip(ALL_KEY, state.language === "zh" ? "全部" : "ALL"));
-    for (const category of unique.values()) {
-      categoryReel.append(createChip(category.id, state.language === "zh" ? category.zh : category.en));
-    }
-    updateCategorySelection();
-  }
-
-  function createChip(id, label) {
-    const button = document.createElement("button");
-    button.className = "category-chip";
-    button.type = "button";
-    button.dataset.category = id;
-    button.textContent = label;
-    button.addEventListener("click", () => {
-      // 点“全部”回到全部；再点已选中的品类也回到全部
-      const key = id === ALL_KEY || currentKey() === id ? ALL_KEY : id;
-      flipTo({ key, scroll: true, duration: 460 });
-    });
-    return button;
-  }
+  // 品类按钮是构建时静态输出的，这里用事件委托统一处理点击
+  categoryReel.addEventListener("click", (event) => {
+    const chip = event.target.closest?.(".category-chip");
+    if (!chip) return;
+    const id = chip.dataset.category;
+    // 点“全部”回到全部；再点已选中的品类也回到全部
+    const key = id === ALL_KEY || currentKey() === id ? ALL_KEY : id;
+    flipTo({ key, scroll: true, duration: 460 });
+  });
 
   function currentKey() {
     return state.activeCategory ?? ALL_KEY;
@@ -155,9 +136,14 @@ export function initCatalog(root) {
   // 类目栏跟随选中项滚动，只滚动自身，不带动页面
   function scrollChipIntoView() {
     const current = currentKey();
-    const chip = [...categoryReel.querySelectorAll(".category-chip")].find((button) => button.dataset.category === current);
+    const chip = [...categoryReel.querySelectorAll(".category-chip")].find(
+      (button) => button.dataset.category === current,
+    );
     if (!chip) return;
-    const offset = chip.getBoundingClientRect().left - categoryReel.getBoundingClientRect().left + categoryReel.scrollLeft;
+    const offset =
+      chip.getBoundingClientRect().left -
+      categoryReel.getBoundingClientRect().left +
+      categoryReel.scrollLeft;
     const left = offset - (categoryReel.clientWidth - chip.offsetWidth) / 2;
     categoryReel.scrollTo({ left, behavior: reduceMotion.matches ? "auto" : "smooth" });
   }
@@ -166,6 +152,13 @@ export function initCatalog(root) {
     const current = currentKey();
     for (const button of categoryReel.querySelectorAll(".category-chip")) {
       button.setAttribute("aria-pressed", String(button.dataset.category === current));
+    }
+  }
+
+  function updateCategoryLabels() {
+    for (const button of categoryReel.querySelectorAll(".category-chip")) {
+      const label = state.language === "zh" ? button.dataset.zh : button.dataset.en;
+      if (label) button.textContent = label;
     }
   }
 
@@ -191,7 +184,7 @@ export function initCatalog(root) {
     outgoing.append(...productGrid.children);
     productStage.insertBefore(outgoing, productGrid);
 
-    productGrid.replaceChildren(...products.map(createCard));
+    productGrid.innerHTML = products.map((product) => cardHTML(product, state.language)).join("");
     productGrid.classList.add("is-incoming");
     productStage.classList.add("is-sliding");
     productStage.style.setProperty("--turn", String(turn));
@@ -350,77 +343,54 @@ export function initCatalog(root) {
 
   // ---- 产品列表 -----------------------------------------------------------
 
-  function createCard(product) {
-    const card = document.createElement("article");
-    card.className = "product-card";
-
-    const imageFrame = document.createElement("div");
-    imageFrame.className = "product-image-frame";
-    const image = document.createElement("img");
-    image.src = `${IMAGE_BASE}${product.image}`;
-    image.alt = productName(product);
-    image.loading = "lazy";
-    image.decoding = "async";
-    imageFrame.append(image);
-
-    const copyBlock = document.createElement("div");
-    copyBlock.className = "product-copy";
-    const name = document.createElement("p");
-    name.className = "product-name";
-    name.textContent = productName(product);
-
-    const price = document.createElement("p");
-    price.className = "product-price";
-    price.textContent = `¥${formatPrice(product.trade_price)}`;
-
-    // 一行：左侧酒精度数字，右侧价格
-    const meta = document.createElement("div");
-    meta.className = "product-meta";
-    const abvText = String(product.abv ?? "").trim();
-    if (abvText) {
-      const abv = document.createElement("p");
-      abv.className = "product-abv";
-      abv.textContent = `${abvText}%`;
-      meta.append(abv);
-    }
-    meta.append(price);
-
-    copyBlock.append(name, meta);
-    card.append(imageFrame, copyBlock);
-    return card;
-  }
-
   // 不带动画地显示一组产品
   function showList(products) {
     shown = products;
-    productGrid.replaceChildren(...products.map(createCard));
+    productGrid.innerHTML = products.map((product) => cardHTML(product, state.language)).join("");
   }
 
-  function renderProducts() {
+  // 数据为空时的可见提示，而不是静默留白
+  function showNotice(text) {
     finishFlip(false);
-    showList(productsFor(currentKey(), currentQuery()));
+    const notice = document.createElement("p");
+    notice.className = "catalog-notice";
+    notice.textContent = text;
+    productGrid.replaceChildren(notice);
+    shown = [];
   }
+
+  // ---- 初始化 / 对外接口 ---------------------------------------------------
+
+  function setProducts(products) {
+    state.products = Array.isArray(products) ? products : [];
+    state.activeCategory = null;
+    categoryKeys = [...categoryReel.querySelectorAll(".category-chip")].map(
+      (chip) => chip.dataset.category,
+    );
+    // 首屏 HTML 已经是“全部”列表，顺序与数据一致，所以不需要重绘
+    shown = state.products;
+    updateCategorySelection();
+    if (state.products.length === 0) showNotice("暂无产品数据。");
+  }
+
+  setProducts(initialProducts);
 
   return {
-    setProducts(products) {
-      state.products = products;
-      buildCategories();
-      renderProducts();
-    },
-    // 语言切换后重建品类文字和产品文字
+    // 语言切换后原地更新品类文字和产品文字，不重建图片节点
     refresh() {
-      buildCategories();
-      renderProducts();
-    },
-    // 数据加载失败时给出可见提示，而不是静默留白
-    showNotice(text) {
-      finishFlip(false);
-      categoryReel.replaceChildren();
-      const notice = document.createElement("p");
-      notice.className = "catalog-notice";
-      notice.textContent = text;
-      productGrid.replaceChildren(notice);
-      shown = [];
+      if (flip) finishFlip(flip.to === 1);
+      updateCategoryLabels();
+      updateCategorySelection();
+
+      const byId = new Map(state.products.map((product) => [product.id, product]));
+      for (const card of productGrid.querySelectorAll(".product-card")) {
+        const product = byId.get(card.dataset.id);
+        if (!product) continue;
+        const name = card.querySelector(".product-name");
+        if (name) name.textContent = productName(product, state.language);
+        const price = card.querySelector(".product-price");
+        if (price) price.textContent = `¥${formatPrice(product.trade_price, state.language)}`;
+      }
     },
   };
 }

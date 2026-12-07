@@ -1,0 +1,39 @@
+name: Deploy to GitHub Pages
+
+on:
+  # 每次 push 到 main 分支时自动触发
+  push:
+    branches: [main]
+  # 也允许从 Actions 页面手动触发
+  workflow_dispatch:
+
+# 允许任务克隆仓库并创建 Pages 部署
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repository using git
+        uses: actions/checkout@v7
+      - name: Install, build, and upload your site output
+        uses: withastro/action@v6
+        # with:
+          # path: .               # 仓库内 Astro 项目根目录（可选）
+          # node-version: 24      # 默认已是 24，满足 Astro 7 的 >=22 要求（可选）
+          # package-manager: npm@latest  # 会依据 package-lock.json 自动检测 npm（可选）
+          # out-dir: dist         # 构建输出目录，默认 dist（可选）
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

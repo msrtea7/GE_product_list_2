@@ -25,6 +25,7 @@ __pycache__/
 
 # --- 构建产物 / 缓存 ---
 dist/
+.astro/
 build/
 .cache/
 *.log

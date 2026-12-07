@@ -1,0 +1,25 @@
+---
+// 顶部品牌栏：logo 是装饰，只有标题是回到顶部的链接。
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<header class="site-header">
+  <div class="page-shell masthead">
+    <div class="brand-lockup">
+      <img class="brand-mark" src={`${base}icons/favicon.svg`} alt="" width="48" height="48" />
+      <a class="brand-link" id="brandLockup" href="#top" aria-label="东歌森">
+        <span class="brand-title" id="brandTitle">东歌森</span>
+      </a>
+    </div>
+    <button
+      class="language-toggle"
+      id="languageToggle"
+      type="button"
+      aria-label="切换为英文"
+      aria-pressed="false"
+    >
+      <img src={`${base}icons/language.svg`} alt="" aria-hidden="true" width="24" height="24" />
+      <span class="visually-hidden" id="languageLabel">切换为英文</span>
+    </button>
+  </div>
+</header>

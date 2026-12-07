@@ -1,0 +1,82 @@
+---
+// 活动轮播：幻灯片在构建时静态输出，只有第一张会立刻请求图片；
+// 其余图片交给 banner.js 在切换/空闲时按需加载，避免首屏多下载几百 KB。
+const { slides = [] } = Astro.props;
+const multi = slides.length > 1;
+const isExternal = (href) => /^https?:/i.test(href);
+
+const imageAttrs = (slide, index) => ({
+  src: index === 0 ? slide.src : undefined,
+  "data-src": index === 0 ? undefined : slide.src,
+  alt: slide.alt,
+  width: 1600,
+  height: 900,
+  draggable: "false",
+  decoding: "async",
+  loading: index === 0 ? "eager" : "lazy",
+  fetchpriority: index === 0 ? "high" : "low",
+});
+---
+
+<section class="banner-section" aria-label="活动图片">
+  <div class="banner-carousel" id="bannerCarousel" aria-roledescription="carousel">
+    <div class="banner-track" id="bannerTrack">
+      {
+        slides.map((slide, index) => (
+          <div
+            class={index === 0 ? "banner-slide is-active" : "banner-slide"}
+            aria-hidden={index === 0 ? "false" : "true"}
+            aria-roledescription={multi ? "slide" : undefined}
+          >
+            {slide.href ? (
+              <a
+                class="banner-link"
+                href={slide.href}
+                target={isExternal(slide.href) ? "_blank" : undefined}
+                rel={isExternal(slide.href) ? "noopener noreferrer" : undefined}
+              >
+                <img {...imageAttrs(slide, index)} />
+              </a>
+            ) : (
+              <img {...imageAttrs(slide, index)} />
+            )}
+          </div>
+        ))
+      }
+    </div>
+    {
+      multi && (
+        <div class="banner-controls">
+          <button
+            class="carousel-arrow carousel-arrow--prev"
+            id="bannerPrev"
+            type="button"
+            aria-label="上一张"
+          >
+            ‹
+          </button>
+          <button
+            class="carousel-arrow carousel-arrow--next"
+            id="bannerNext"
+            type="button"
+            aria-label="下一张"
+          >
+            ›
+          </button>
+          <div class="banner-dots" id="bannerDots" aria-label="选择活动图片">
+            {slides.map((_, index) => (
+              <button
+                class="banner-dot"
+                type="button"
+                data-index={index}
+                aria-label={String(index + 1)}
+                aria-current={index === 0 ? "true" : "false"}
+              />
+            ))}
+          </div>
+        </div>
+      )
+    }
+    {slides.length === 0 && <p class="banner-notice">暂无活动图片。</p>}
+  </div>
+</section>

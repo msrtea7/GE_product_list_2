@@ -4,7 +4,7 @@
 
 @font-face {
   font-family: "Noto Serif SC";
-  src: url("../public/fonts/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2") format("woff2");
+  src: url("./fonts/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;

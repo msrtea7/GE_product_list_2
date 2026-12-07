@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import BannerCarousel from "../components/BannerCarousel.astro";
+import Catalog from "../components/Catalog.astro";
+import { normalizeSlides } from "../lib/banner.js";
+import products from "../data/products.json";
+import banner from "../data/banner.json";
+
+const slides = normalizeSlides(banner);
+const preloadImage = slides[0]?.src;
+
+// 产品数据只内联一次：首屏卡片已经是静态 HTML，这份 JSON 供筛选/搜索/语言切换使用。
+const productsJSON = JSON.stringify(products).replace(/</g, "\\u003c");
+---
+
+<BaseLayout preloadImage={preloadImage}>
+  <SiteHeader />
+  <main class="page-shell page-stack" id="top">
+    <BannerCarousel slides={slides} />
+    <Catalog products={products} />
+  </main>
+
+  <script type="application/json" id="products-data" is:inline set:html={productsJSON}></script>
+  <script>
+    import "../scripts/main.js";
+  </script>
+</BaseLayout>

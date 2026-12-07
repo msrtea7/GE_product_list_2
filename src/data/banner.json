@@ -1,0 +1,17 @@
+{
+  "source": "/images/banner",
+  "slides": [
+    {
+      "src": "/images/banner/document.webp",
+      "alt": ""
+    },
+    {
+      "src": "/images/banner/example_1.webp",
+      "alt": ""
+    },
+    {
+      "src": "/images/banner/example_2.webp",
+      "alt": ""
+    }
+  ]
+}
