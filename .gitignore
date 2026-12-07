@@ -1,0 +1,30 @@
+# --- 本地文档 / 草稿（含嵌套仓库、Python 工具链）---
+docs/
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# --- 编辑器 / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- 依赖 ---
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# --- 构建产物 / 缓存 ---
+dist/
+build/
+.cache/
+*.log

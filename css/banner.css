@@ -1,0 +1,152 @@
+/* ==========================================================================
+   banner.css — 活动轮播图
+   ========================================================================== */
+
+.banner-carousel {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #e7e4dc;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.banner-track,
+.banner-slide {
+  position: absolute;
+  inset: 0;
+}
+
+.banner-slide {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 450ms ease;
+  pointer-events: none;
+}
+
+.banner-slide.is-active {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.banner-slide img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.banner-link {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.banner-notice {
+  display: grid;
+  block-size: 100%;
+  place-content: center;
+  margin: 0;
+  padding: 1.5rem;
+  color: #6b675e;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.banner-controls {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.banner-dots {
+  display: none;
+}
+
+/* 只有一张活动图时不显示控制按钮（[hidden] 会覆盖下面的 display 值） */
+.carousel-arrow[hidden],
+.banner-dots[hidden] {
+  display: none;
+}
+
+.carousel-arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  display: grid;
+  inline-size: 2.8rem;
+  block-size: 2.8rem;
+  place-items: center;
+  padding: 0 0 0.18em;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: rgba(26, 26, 23, 0.36);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  transition: background-color 160ms ease;
+}
+
+.carousel-arrow:hover {
+  background: rgba(26, 26, 23, 0.68);
+}
+
+.carousel-arrow--prev {
+  inset-inline-start: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.carousel-arrow--next {
+  inset-inline-end: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+@media (max-width: 600px) {
+  .banner-dots {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-end: 0.65rem;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0;
+    background: transparent;
+    transform: translateX(-50%);
+    pointer-events: auto;
+  }
+
+  .banner-dot {
+    display: grid;
+    inline-size: 0.8rem;
+    block-size: 1rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .banner-dot::after {
+    inline-size: 0.3rem;
+    block-size: 0.3rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    content: "";
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+    transition: inline-size 220ms ease, border-radius 220ms ease, background-color 220ms ease;
+  }
+
+  .banner-dot[aria-current="true"]::after {
+    inline-size: 0.95rem;
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .carousel-arrow {
+    display: none;
+  }
+}

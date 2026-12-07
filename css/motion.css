@@ -1,0 +1,14 @@
+/* ==========================================================================
+   motion.css — 全局动效偏好。放在最后，覆盖各组件的过渡与动画。
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

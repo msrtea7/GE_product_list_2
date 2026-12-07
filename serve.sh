@@ -25,6 +25,13 @@ lan_ip() {
 
 IP="$(lan_ip || true)"
 
+# 扫描 public/images/banner/，刷新活动轮播清单 data/banner.json
+if command -v node >/dev/null 2>&1; then
+  node scripts/build-banner.mjs || echo "警告：活动图清单生成失败，继续使用现有的 data/banner.json"
+else
+  echo "提示：未找到 node，跳过活动图清单生成（新增 banner 图片后请手动运行 node scripts/build-banner.mjs）"
+fi
+
 echo "服务目录: $PWD"
 echo "  本机:  http://localhost:${PORT}"
 if [ -n "$IP" ]; then

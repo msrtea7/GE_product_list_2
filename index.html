@@ -6,20 +6,26 @@
     <meta name="theme-color" content="#f6f5f1" />
     <meta name="description" content="Gotham East" />
     <title>东歌森</title>
-    <link rel="icon" href="icons_temp/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="font_temp/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="app.js" defer></script>
+    <link rel="icon" href="public/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="public/fonts/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/banner.css" />
+    <link rel="stylesheet" href="css/catalog.css" />
+    <link rel="stylesheet" href="css/motion.css" />
+    <script type="module" src="js/main.js"></script>
   </head>
   <body>
     <header class="site-header">
       <div class="page-shell masthead">
-        <a class="brand-lockup" id="brandLockup" href="#top" aria-label="东歌森">
-          <img class="brand-mark" src="icons_temp/favicon.svg" alt="" />
-          <span class="brand-title" id="brandTitle">东歌森</span>
-        </a>
+        <div class="brand-lockup">
+          <img class="brand-mark" src="public/icons/favicon.svg" alt="" />
+          <a class="brand-link" id="brandLockup" href="#top" aria-label="东歌森">
+            <span class="brand-title" id="brandTitle">东歌森</span>
+          </a>
+        </div>
         <button class="language-toggle" id="languageToggle" type="button" aria-label="切换为英文" aria-pressed="false">
-          <img src="icons_temp/language.svg" alt="" aria-hidden="true" />
+          <img src="public/icons/language.svg" alt="" aria-hidden="true" />
           <span class="visually-hidden" id="languageLabel">切换中英文</span>
         </button>
       </div>
@@ -28,14 +34,7 @@
     <main class="page-shell page-stack" id="top">
       <section class="banner-section" aria-label="活动图片">
         <div class="banner-carousel" id="bannerCarousel" aria-roledescription="carousel">
-          <div class="banner-track">
-            <div class="banner-slide is-active" aria-hidden="false">
-              <img src="public/images/banner/example_1.webp" alt="" draggable="false" />
-            </div>
-            <div class="banner-slide" aria-hidden="true">
-              <img src="public/images/banner/example_2.webp" alt="" draggable="false" />
-            </div>
-          </div>
+          <div class="banner-track" id="bannerTrack"></div>
           <div class="banner-controls">
             <button class="carousel-arrow carousel-arrow--prev" id="bannerPrev" type="button" aria-label="上一张">‹</button>
             <button class="carousel-arrow carousel-arrow--next" id="bannerNext" type="button" aria-label="下一张">›</button>
@@ -52,7 +51,14 @@
           </label>
           <div class="category-reel" id="categoryReel" aria-label="按品类筛选产品"></div>
         </div>
-        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+        <div class="product-stage" id="productStage">
+        <div class="product-grid" id="productGrid" aria-live="polite">
+          <!-- 占位提示：脚本正常执行后会被产品卡片替换。用 file:// 直接打开页面时保留此提示。 -->
+          <p class="catalog-notice">
+            产品加载中…… 若长时间空白，请在项目根目录运行 <code>./serve.sh</code>，然后访问 <code>http://localhost:8000</code>（直接双击 index.html 时浏览器会阻止读取数据文件）。
+          </p>
+        </div>
+        </div>
       </section>
     </main>
   </body>

@@ -1,0 +1,84 @@
+/* ==========================================================================
+   layout.css — 页面骨架：顶部品牌栏 + 主体纵向堆叠
+   ========================================================================== */
+
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding-block: clamp(1.25rem, 3vw, 2.4rem) var(--page-end);
+}
+
+.site-header {
+  padding-top: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.masthead {
+  display: flex;
+  min-block-size: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: clamp(0.7rem, 1.4vw, 1.1rem);
+  color: inherit;
+}
+
+/* logo 不可点击；只有标题是链接 */
+.brand-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-mark {
+  inline-size: clamp(2rem, 3vw, 2.4rem);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.brand-title {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  font-synthesis: weight; /* 同价格：只有 400 字重，允许合成加粗 */
+  letter-spacing: 0.075em;
+  white-space: nowrap;
+}
+
+.language-toggle {
+  display: grid;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.language-toggle img {
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+}
+
+.language-toggle.is-animating img {
+  animation: language-gentle 520ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes language-gentle {
+  0% { transform: rotate(0) scale(1); }
+  32% { transform: rotate(-8deg) scale(1.08); }
+  68% { transform: rotate(5deg) scale(1.04); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+@media (max-width: 600px) {
+  .masthead {
+    min-block-size: 40px;
+  }
+}
