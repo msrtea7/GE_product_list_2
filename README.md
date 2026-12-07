@@ -45,3 +45,5 @@ scripts/build-banner.mjs   扫描 public/images/banner/ 生成轮播清单
 - 首张活动图 `<link rel="preload">` + `fetchpriority="high"`，其余图片切换时才加载，空闲时预热相邻图片。
 - 产品图片全部 `loading="lazy"` + `decoding="async"`，首屏只请求可见区域。
 - 字体 preload（`font-display: swap`），CSS 内联进 HTML，避免额外阻塞请求。
+
+.
