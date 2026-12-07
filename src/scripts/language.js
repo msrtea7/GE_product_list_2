@@ -12,13 +12,14 @@ export function initLanguage({ onChange } = {}) {
 
   function applyLanguage() {
     const isChinese = state.language === "zh";
-    const title = isChinese ? "东歌森" : "Gotham East";
+    const brandTitleText = isChinese ? "东歌森" : "Gotham East";
+    const tabTitle = isChinese ? "东歌森报价单" : "Gotham East Price List";
     const toggleText = isChinese ? "切换为英文" : "Switch to Chinese";
 
     document.documentElement.lang = isChinese ? "zh-CN" : "en";
-    document.title = title;
-    brandTitle.textContent = title;
-    brandLockup.setAttribute("aria-label", title);
+    document.title = tabTitle;
+    brandTitle.textContent = brandTitleText;
+    brandLockup.setAttribute("aria-label", brandTitleText);
     toggle.setAttribute("aria-label", toggleText);
     toggle.setAttribute("aria-pressed", String(!isChinese));
     label.textContent = toggleText;
