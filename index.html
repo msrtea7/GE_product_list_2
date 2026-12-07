@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="description" content="Gotham East" />
+    <title>东歌森</title>
+    <link rel="icon" href="icons_temp/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="font_temp/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="page-shell masthead">
+        <a class="brand-lockup" id="brandLockup" href="#top" aria-label="东歌森">
+          <img class="brand-mark" src="icons_temp/favicon.svg" alt="" />
+          <span class="brand-title" id="brandTitle">东歌森</span>
+        </a>
+        <button class="language-toggle" id="languageToggle" type="button" aria-label="切换为英文" aria-pressed="false">
+          <img src="icons_temp/language.svg" alt="" aria-hidden="true" />
+          <span class="visually-hidden" id="languageLabel">切换中英文</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-shell page-stack" id="top">
+      <section class="banner-section" aria-label="活动图片">
+        <div class="banner-carousel" id="bannerCarousel" aria-roledescription="carousel">
+          <div class="banner-track">
+            <div class="banner-slide is-active" aria-hidden="false">
+              <img src="public/images/banner/example_1.webp" alt="" draggable="false" />
+            </div>
+            <div class="banner-slide" aria-hidden="true">
+              <img src="public/images/banner/example_2.webp" alt="" draggable="false" />
+            </div>
+          </div>
+          <div class="banner-controls">
+            <button class="carousel-arrow carousel-arrow--prev" id="bannerPrev" type="button" aria-label="上一张">‹</button>
+            <button class="carousel-arrow carousel-arrow--next" id="bannerNext" type="button" aria-label="下一张">›</button>
+            <div class="banner-dots" id="bannerDots" aria-label="选择活动图片"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog" id="catalog" aria-label="产品">
+        <div class="catalog-controls">
+          <label class="search-field" for="productSearch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+            <input id="productSearch" type="search" autocomplete="off" aria-label="搜索产品" />
+          </label>
+          <div class="category-reel" id="categoryReel" aria-label="按品类筛选产品"></div>
+        </div>
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      </section>
+    </main>
+  </body>
+</html>
