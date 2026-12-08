@@ -7,6 +7,7 @@ import "../styles/motion.css";
 
 const { title = "东歌森报价单", preloadImage } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const fontUrl = `${base}fonts/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2`;
 ---
 
 <!doctype html>
@@ -18,13 +19,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     <meta name="description" content="Gotham East" />
     <title>{title}</title>
     <link rel="icon" href={`${base}icons/favicon.svg`} type="image/svg+xml" />
-    <link
-      rel="preload"
-      href={`${base}fonts/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2`}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <!-- public/ 资源必须带 base 前缀，所以 @font-face 用内联样式拼出来 -->
+    <style is:inline set:html={`@font-face{font-family:"Noto Serif SC";src:url("${fontUrl}") format("woff2");font-style:normal;font-weight:400;font-display:swap}`} />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
   </head>
   <body>

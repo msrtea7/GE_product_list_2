@@ -164,15 +164,26 @@ export function initCatalog(root, initialProducts = []) {
 
   // ---- 横向翻页 ------------------------------------------------------------
   /*
-   * 原理：旧列表挪进一个“旧页”网格，新列表渲染进原来的网格（“新页”），两页首尾相接。
-   * 进度 p（0→1）驱动整排平移（CSS 读取 --p 与 --turn）：
-   *   旧页：0 → 划出方向的反向整页
-   *   新页：从另一侧整页 → 0
+   * 原理：旧列表挪进一个“旧页”网格，新列表渲染进原来的网格（“新页”），两页首尾排在同一格里。
+   * 进度 p（0→1）驱动整页位移，位移距离 = 网格宽 + 两页之间的间距（gap）：
+   *   旧页：0 → 划出方向的反向一整页
+   *   新页：从另一侧一整页 → 0
    * 手指拖动时 p 与手指位移 1:1 对应；松手后按距离和速度补完或回弹；点击/搜索则直接从 0 播到 1。
+   *
+   * 性能要点：位移直接写 element.style.transform（translate3d，px），不走 CSS 变量。
+   * 每帧只有两个元素的内联样式变化，卡片子树不参与样式重算；translate3d + will-change
+   * 让两个网格各自成为合成层，滑动只是图层位移，不需要重排重绘。
    */
   function setProgress(p) {
+    if (!flip) return;
     flip.p = p;
-    productStage.style.setProperty("--p", p.toFixed(4));
+    applyShift();
+  }
+
+  function applyShift() {
+    const { p, turn, shift, outgoing } = flip;
+    outgoing.style.transform = `translate3d(${-turn * p * shift}px, 0, 0)`;
+    productGrid.style.transform = `translate3d(${turn * (1 - p) * shift}px, 0, 0)`;
   }
 
   function startFlip({ key, products, turn, scroll }) {
@@ -187,9 +198,19 @@ export function initCatalog(root, initialProducts = []) {
     productGrid.innerHTML = products.map((product) => cardHTML(product, state.language)).join("");
     productGrid.classList.add("is-incoming");
     productStage.classList.add("is-sliding");
-    productStage.style.setProperty("--turn", String(turn));
-    flip = { key, products, scroll, outgoing, p: 0, to: undefined };
-    setProgress(0);
+    // 两页之间的间距与卡片间距一致（columnGap 取的是计算后的 px，--space 是 cqi 会随容器变）
+    const gap = Number.parseFloat(getComputedStyle(productGrid).columnGap) || 0;
+    flip = {
+      key,
+      products,
+      scroll,
+      outgoing,
+      p: 0,
+      to: undefined,
+      turn,
+      shift: productStage.clientWidth + gap,
+    };
+    applyShift();
   }
 
   // 结束翻页。commit = true：新列表留在页面上并正式切换类目；false：撤回，恢复旧列表
@@ -206,8 +227,8 @@ export function initCatalog(root, initialProducts = []) {
     f.outgoing.remove();
     productGrid.classList.remove("is-incoming");
     productStage.classList.remove("is-sliding");
-    productStage.style.removeProperty("--p");
-    productStage.style.removeProperty("--turn");
+    // 结束滑动就清掉内联位移，避免残留图层偏移
+    productGrid.style.removeProperty("transform");
     if (commit && f.key !== currentKey()) {
       commitCategory(f.key, f.scroll);
     }
@@ -261,6 +282,21 @@ export function initCatalog(root, initialProducts = []) {
   const LOCK_PX = 8; // 移动超过该距离才判定手势方向
   const FLICK_VELOCITY = 0.5; // px/ms，快速甩动时即使没过半也会翻完
   let drag = null;
+  let dragFrame = 0; // 一次拖动里的待执行帧（把一帧内的多次 pointermove 合并成一次样式写入）
+
+  // 只在一帧里写一次位移：高刷新率屏幕上 pointermove 每帧可能触发多次
+  function applyDrag() {
+    dragFrame = 0;
+    if (!drag || !drag.flipping || !flip) return;
+    const travel = drag.dir > 0 ? -drag.dx : drag.dx; // 朝滑动方向的移动距离
+    setProgress(clamp(travel / flip.shift, 0, 1)); // 1:1 跟随手指
+  }
+
+  function flushDrag() {
+    if (!dragFrame) return;
+    cancelAnimationFrame(dragFrame);
+    applyDrag();
+  }
 
   // 只认水平位移明显且大于纵向位移的手势；纵向滑动仍交给页面原生滚动（CSS 中 touch-action: pan-y）
   productStage.addEventListener("pointerdown", (event) => {
@@ -277,6 +313,7 @@ export function initCatalog(root, initialProducts = []) {
       locked: false,
       flipping: false,
       dir: 0,
+      dx: 0,
     };
     productStage.setPointerCapture(event.pointerId);
   });
@@ -302,8 +339,8 @@ export function initCatalog(root, initialProducts = []) {
     }
 
     if (!drag.flipping || !flip) return;
-    const travel = drag.dir > 0 ? -dx : dx; // 朝滑动方向的移动距离
-    setProgress(clamp(travel / productStage.clientWidth, 0, 1)); // 1:1 跟随手指
+    drag.dx = dx;
+    if (!dragFrame) dragFrame = requestAnimationFrame(applyDrag);
 
     const dt = Math.max(1, event.timeStamp - drag.lastT);
     const vx = (event.clientX - drag.lastX) / dt;
@@ -314,6 +351,7 @@ export function initCatalog(root, initialProducts = []) {
 
   productStage.addEventListener("pointerup", (event) => {
     if (!drag || event.pointerId !== drag.id) return;
+    flushDrag(); // 把最后一帧的位移补上，再根据落点决定补完还是回弹
     const d = drag;
     drag = null;
 
@@ -336,6 +374,10 @@ export function initCatalog(root, initialProducts = []) {
 
   productStage.addEventListener("pointercancel", (event) => {
     if (!drag || event.pointerId !== drag.id) return;
+    if (dragFrame) {
+      cancelAnimationFrame(dragFrame);
+      dragFrame = 0;
+    }
     const d = drag;
     drag = null;
     if (d.flipping && flip) tweenTo(0, 240); // 手势被系统接管（如开始纵向滚动）：回弹

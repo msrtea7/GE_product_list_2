@@ -1,14 +1,9 @@
 /* ==========================================================================
    base.css — 字体、设计变量、重置、通用工具类
-   ========================================================================== */
 
-@font-face {
-  font-family: "Noto Serif SC";
-  src: url("./fonts/noto-serif-sc-v36-chinese-simplified_latin-regular.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
+   注意：@font-face 放在 BaseLayout.astro 的内联样式里，
+   因为 public/ 下的字体 URL 必须带上 base 前缀（部署在子路径时）。
+   ========================================================================== */
 
 :root {
   color-scheme: light;

@@ -155,9 +155,12 @@
 
 /*
  * ---- 横向翻页 ----
- * 产品列表被看作一排页面：旧列表（.is-outgoing）和新列表（.is-incoming）首尾相接排在同一格里。
- * --p（0→1）为进度，--turn 为方向（1 = 下一类，向左划；-1 = 上一类，向右划）。
- * 旧页向划出方向平移出去，新页从另一侧平移进来。百分比相对网格自身宽度，即一整页。
+ * 产品列表被看作一排页面：旧列表（.is-outgoing）和新列表（.is-incoming）排在同一格里，
+ * 两页之间留出与卡片相同的间距（--space），“隔壁类目”不会贴在一起。
+ *
+ * 位移由 JS 直接写成 translate3d(px)，不用 CSS 自定义属性：
+ * 在祖先上改 --p 会让整棵卡片子树（172 张卡 = 上千个元素）每帧重算样式，移动端必然掉帧。
+ * 写 translate3d 后两个网格各自是一个合成层，滑动时只改图层位移，不重排、不重绘。
  * 只在滑动过程中裁切溢出（is-sliding），平时不裁切，卡片阴影不会被截掉。
  */
 .product-stage {
@@ -167,6 +170,8 @@
 
 .product-stage.is-sliding {
   overflow: hidden;
+  /* 裁切 + 隔离绘制：滑动期间的绘制范围被锁在本区域内，不牵连整页 */
+  contain: paint;
 }
 
 .product-stage > .product-grid {
@@ -174,13 +179,14 @@
   min-inline-size: 0;
 }
 
-.product-grid.is-outgoing {
-  pointer-events: none;
-  transform: translateX(calc(var(--p) * var(--turn) * -100%));
+/* 只在滑动期间提升为合成层，结束后（类名移除）自动释放显存 */
+.product-stage.is-sliding > .product-grid {
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
-.product-grid.is-incoming {
-  transform: translateX(calc((1 - var(--p)) * var(--turn) * 100%));
+.product-grid.is-outgoing {
+  pointer-events: none;
 }
 
 .product-image-frame {
