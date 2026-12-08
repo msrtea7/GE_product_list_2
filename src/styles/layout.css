@@ -50,6 +50,11 @@
   white-space: nowrap;
 }
 
+/* 字距只给中文（东歌森）；英文 Gotham East 回到字体本身的正常字距 */
+.brand-title:lang(en) {
+  letter-spacing: normal;
+}
+
 .language-toggle {
   display: grid;
   inline-size: 2.75rem;
