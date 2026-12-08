@@ -29,6 +29,11 @@ const gridHTML = products.map((product) => cardHTML(product, "zh")).join("");
         <path d="m16 16 4.5 4.5"></path>
       </svg>
       <input id="productSearch" type="search" autocomplete="off" aria-label="搜索产品" />
+      <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m7 7 10 10M17 7 7 17"></path>
+        </svg>
+      </button>
     </label>
     <div class="category-reel" id="categoryReel" aria-label="按品类筛选产品">
       <button

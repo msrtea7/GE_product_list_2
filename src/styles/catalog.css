@@ -73,8 +73,40 @@
   font-size: 0.9rem;
 }
 
+/* 使用自定义的 × 按钮，隐藏浏览器原生的清空按钮 */
 .search-field input::-webkit-search-cancel-button {
-  cursor: pointer;
+  -webkit-appearance: none;
+  display: none;
+}
+
+.search-clear {
+  display: grid;
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+.search-clear svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  fill: none;
+  stroke: #77766f;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.search-clear:hover {
+  background: rgba(35, 35, 31, 0.06);
 }
 
 /* ---- 类型栏（横向滑动，仅作用于自身，不影响页面纵向滚动） ---- */
@@ -131,8 +163,8 @@
   grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min), 100%), 1fr));
   grid-auto-rows: max-content;
   align-content: start;
-  /* 只交给浏览器纵向滚动；水平滑动由 JS 识别为切换类目 */
-  touch-action: pan-y;
+  /* 只交给浏览器纵向滚动和双指缩放；水平滑动由 JS 识别为切换类目，不允许双击放大 */
+  touch-action: pan-y pinch-zoom;
 }
 
 /* ---- 产品卡片 ---- */
@@ -226,7 +258,7 @@
 .product-abv {
   margin: 0;
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: clamp(0.9rem, 0.7rem + 0.5vw, 1.1rem);
   font-weight: 400;
   line-height: 1.2;
 }
@@ -237,7 +269,7 @@
   overflow: hidden;
   margin: 0;
   color: #292923;
-  font-size: clamp(0.75rem, 1vw, 0.88rem);
+  font-size: clamp(0.8rem, 0.6rem + 0.5vw, 1.05rem);
   line-height: 1.45;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -247,7 +279,7 @@
 .product-price {
   margin: 0 0 0 auto;
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: clamp(0.9rem, 0.7rem + 0.5vw, 1.1rem);
   font-weight: 700;
   font-synthesis: weight; /* 只加载了 400 字重，允许浏览器合成加粗 */
   line-height: 1.2;

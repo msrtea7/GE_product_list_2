@@ -3,6 +3,7 @@
 import { initBanner } from "./banner.js";
 import { initCatalog } from "./catalog.js";
 import { initLanguage } from "./language.js";
+import { initNotice } from "./notice.js";
 
 function readProducts() {
   const node = document.getElementById("products-data");
@@ -18,3 +19,6 @@ function readProducts() {
 const catalog = initCatalog(document.querySelector("#catalog"), readProducts());
 initLanguage({ onChange: () => catalog.refresh() });
 initBanner(document.querySelector("#bannerCarousel"));
+
+// 进入页面即弹出价格说明
+initNotice().show();

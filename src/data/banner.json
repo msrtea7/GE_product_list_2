@@ -2,15 +2,15 @@
   "source": "/images/banner",
   "slides": [
     {
-      "src": "/images/banner/document.webp",
+      "src": "/images/banner/banner_capel.webp",
       "alt": ""
     },
     {
-      "src": "/images/banner/example_1.webp",
+      "src": "/images/banner/banner_harris.webp",
       "alt": ""
     },
     {
-      "src": "/images/banner/example_2.webp",
+      "src": "/images/banner/banner_kyro.webp",
       "alt": ""
     }
   ]

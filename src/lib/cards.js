@@ -19,6 +19,23 @@ export function productName(product, language = "zh") {
   return language === "zh" ? product.name_zh : product.name_en || product.name_zh;
 }
 
+// "6*700ml" → "700ml"；"12*1000ml" → "1L"；"750ml" → "750ml"
+export function volumeLabel(format = "") {
+  const bottle = String(format).trim().split("*").pop();
+  const match = bottle.match(/(\d+(?:\.\d+)?)\s*(ml|l)/i);
+  if (!match) return "";
+  const amount = Number(match[1]);
+  const ml = match[2].toLowerCase() === "l" ? amount * 1000 : amount;
+  return ml >= 1000 ? `${Number((ml / 1000).toFixed(2))}L` : `${Number(ml.toFixed(2))}ml`;
+}
+
+// 显示名：容量 · 名称（名称跟随语言）
+export function productLabel(product, language = "zh") {
+  const volume = volumeLabel(product.format);
+  const name = productName(product, language) ?? "";
+  return volume ? `${volume} · ${name}` : name;
+}
+
 export function formatPrice(value, language = "zh") {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return value;
@@ -32,7 +49,7 @@ export function formatPrice(value, language = "zh") {
  * @param {"zh" | "en"} language
  */
 export function cardHTML(product, language = "zh") {
-  const name = escapeHTML(productName(product, language) ?? "");
+  const name = escapeHTML(productLabel(product, language));
   const abv = String(product.abv ?? "").trim();
   const price = escapeHTML(`¥${formatPrice(product.trade_price, language)}`);
 

@@ -41,7 +41,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -75,7 +75,10 @@ svg {
   clip-path: inset(50%);
 }
 
-/* 取消双击放大（保留单指滚动与双指缩放） */
+/*
+ * 禁止双击放大，允许单指滚动和双指缩放。
+ * 注意：子元素如果写了 pan-y，会把 pinch-zoom 挤掉，所以列表/轮播都要写 pan-y pinch-zoom。
+ */
 *,
 *::before,
 *::after {

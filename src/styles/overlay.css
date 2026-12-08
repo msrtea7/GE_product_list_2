@@ -1,0 +1,67 @@
+/* ==========================================================================
+   overlay.css — 价格说明弹窗
+   ========================================================================== */
+
+.notice {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(35, 35, 31, 0.45);
+  /* 弹窗打开时，遮罩上不响应滚动与缩放 */
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.notice-panel {
+  display: flex;
+  inline-size: min(100%, 17rem);
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  animation: notice-in 240ms ease both;
+}
+
+.notice-text {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.notice-button {
+  min-inline-size: 7.5rem;
+  min-block-size: 2.75rem;
+  padding: 0 2rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+/* 按下时轻微缩小、变淡，给点击感 */
+.notice-button:active {
+  transform: scale(0.96);
+  opacity: 0.8;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

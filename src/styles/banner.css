@@ -7,7 +7,7 @@
   overflow: hidden;
   aspect-ratio: 16 / 9;
   background: #e7e4dc;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
 }
 

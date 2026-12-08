@@ -2,7 +2,7 @@
 // 首屏卡片是 Astro 构建时输出的静态 HTML，这里不再请求数据、也不重绘首屏。
 import { state } from "./state.js";
 import { matchesQuery } from "./data.js";
-import { cardHTML, formatPrice, productName } from "../lib/cards.js";
+import { cardHTML, formatPrice, productLabel } from "../lib/cards.js";
 
 const ALL_KEY = "__all__"; // "全部" 按钮的 data-category 值
 const PAGE_GAP_RATIO = 2; // 两页之间的空隙 = 2 × 卡片间距（类目边界，两侧各一段）
@@ -12,6 +12,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function initCatalog(root, initialProducts = []) {
   const searchInput = root.querySelector("#productSearch");
+  const searchClear = root.querySelector("#searchClear");
   const categoryReel = root.querySelector("#categoryReel");
   const productStage = root.querySelector("#productStage");
   const productGrid = root.querySelector("#productGrid");
@@ -33,7 +34,20 @@ export function initCatalog(root, initialProducts = []) {
     return root.getBoundingClientRect().top + window.scrollY;
   }
 
+  // 输入后右侧出现 × 清空按钮；没有内容时隐藏
+  function syncSearchClear() {
+    searchClear.hidden = searchInput.value === "";
+  }
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    syncSearchClear();
+    searchInput.dispatchEvent(new Event("input")); // 触发与手动输入相同的筛选
+    searchInput.focus({ preventScroll: true });
+  });
+  syncSearchClear();
+
   searchInput.addEventListener("input", () => {
+    syncSearchClear();
     // 搜索结果变化时同样横向滑动过渡；列表没变则不动
     clearTimeout(searchTimer);
     searchTimer = window.setTimeout(() => {
@@ -306,7 +320,8 @@ export function initCatalog(root, initialProducts = []) {
 
   // 只认水平位移明显且大于纵向位移的手势；纵向滑动仍交给页面原生滚动（CSS 中 touch-action: pan-y）
   productStage.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch") return;
+    // 双指缩放时第二根手指不参与翻页判断
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
     drag = null;
     if (flip) finishFlip(flip.to !== undefined ? flip.to === 1 : flip.p >= 0.5); // 动画中被触摸：立即落定
     drag = {
@@ -435,7 +450,7 @@ export function initCatalog(root, initialProducts = []) {
         const product = byId.get(card.dataset.id);
         if (!product) continue;
         const name = card.querySelector(".product-name");
-        if (name) name.textContent = productName(product, state.language);
+        if (name) name.textContent = productLabel(product, state.language);
         const price = card.querySelector(".product-price");
         if (price) price.textContent = `¥${formatPrice(product.trade_price, state.language)}`;
       }

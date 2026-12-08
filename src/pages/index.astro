@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import BannerCarousel from "../components/BannerCarousel.astro";
 import Catalog from "../components/Catalog.astro";
+import PriceNotice from "../components/PriceNotice.astro";
 import { normalizeSlides } from "../lib/banner.js";
 import products from "../data/products.json";
 import banner from "../data/banner.json";
@@ -15,6 +16,7 @@ const productsJSON = JSON.stringify(products).replace(/</g, "\\u003c");
 ---
 
 <BaseLayout preloadImage={preloadImage}>
+  <PriceNotice />
   <SiteHeader />
   <main class="page-shell page-stack" id="top">
     <BannerCarousel slides={slides} />
