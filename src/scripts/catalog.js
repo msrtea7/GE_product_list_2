@@ -5,6 +5,7 @@ import { matchesQuery } from "./data.js";
 import { cardHTML, formatPrice, productName } from "../lib/cards.js";
 
 const ALL_KEY = "__all__"; // "全部" 按钮的 data-category 值
+const PAGE_GAP_RATIO = 2; // 两页之间的空隙 = 2 × 卡片间距（类目边界，两侧各一段）
 const SEARCH_DEBOUNCE = 120; // 连续输入时合并翻页，避免每敲一个字都重新排一次列表
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -165,7 +166,7 @@ export function initCatalog(root, initialProducts = []) {
   // ---- 横向翻页 ------------------------------------------------------------
   /*
    * 原理：旧列表挪进一个“旧页”网格，新列表渲染进原来的网格（“新页”），两页首尾排在同一格里。
-   * 进度 p（0→1）驱动整页位移，位移距离 = 网格宽 + 两页之间的间距（gap）：
+   * 进度 p（0→1）驱动整页位移，位移距离 = 网格宽 + 两页之间的空隙：
    *   旧页：0 → 划出方向的反向一整页
    *   新页：从另一侧一整页 → 0
    * 手指拖动时 p 与手指位移 1:1 对应；松手后按距离和速度补完或回弹；点击/搜索则直接从 0 播到 1。
@@ -198,8 +199,13 @@ export function initCatalog(root, initialProducts = []) {
     productGrid.innerHTML = products.map((product) => cardHTML(product, state.language)).join("");
     productGrid.classList.add("is-incoming");
     productStage.classList.add("is-sliding");
-    // 两页之间的间距与卡片间距一致（columnGap 取的是计算后的 px，--space 是 cqi 会随容器变）
-    const gap = Number.parseFloat(getComputedStyle(productGrid).columnGap) || 0;
+    /*
+     * 两页之间的空隙 = 2 × 卡片间距：类目边界是“两组之间的空隙”，两边各让出一段 --space，
+     * 而 --space 本身只是同类卡片之间的 gap。若只用 1×，边界缝隙和内部 gap 一样宽，
+     * 拖动中看起来像网格继续下去，分不出来类目已经换了一组。
+     * columnGap 取的是计算后的 px（--space 是 cqi，会随容器宽度变）。
+     */
+    const cardGap = Number.parseFloat(getComputedStyle(productGrid).columnGap) || 0;
     flip = {
       key,
       products,
@@ -208,7 +214,7 @@ export function initCatalog(root, initialProducts = []) {
       p: 0,
       to: undefined,
       turn,
-      shift: productStage.clientWidth + gap,
+      shift: productStage.clientWidth + cardGap * PAGE_GAP_RATIO,
     };
     applyShift();
   }
