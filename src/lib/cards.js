@@ -54,7 +54,7 @@ export function cardHTML(product, language = "zh") {
   const price = escapeHTML(`¥${formatPrice(product.trade_price, language)}`);
 
   return (
-    `<article class="product-card" data-id="${escapeHTML(product.id)}" data-category="${escapeHTML(product.category)}">` +
+    `<article class="product-card" role="button" tabindex="0" data-id="${escapeHTML(product.id)}" data-category="${escapeHTML(product.category)}">` +
     `<div class="product-image-frame">` +
     `<img src="${BASE_URL}images/product/${escapeHTML(product.image)}" alt="${name}" width="1200" height="1200" loading="lazy" decoding="async" />` +
     `</div>` +

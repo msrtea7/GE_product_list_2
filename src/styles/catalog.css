@@ -185,6 +185,12 @@
   transform: translateY(-2px);
 }
 
+/* 选中/聚焦卡片时不显示全局红色焦点框 */
+.product-card:focus,
+.product-card:focus-visible {
+  outline: none;
+}
+
 /*
  * ---- 横向翻页 ----
  * 产品列表被看作一排页面：旧列表（.is-outgoing）和新列表（.is-incoming）排在同一格里，

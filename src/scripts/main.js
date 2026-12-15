@@ -4,6 +4,7 @@ import { initBanner } from "./banner.js";
 import { initCatalog } from "./catalog.js";
 import { initLanguage } from "./language.js";
 import { initNotice } from "./notice.js";
+import { initDetail } from "./detail.js";
 
 function readProducts() {
   const node = document.getElementById("products-data");
@@ -16,8 +17,16 @@ function readProducts() {
   }
 }
 
-const catalog = initCatalog(document.querySelector("#catalog"), readProducts());
-initLanguage({ onChange: () => catalog.refresh() });
+const detail = initDetail();
+const catalog = initCatalog(document.querySelector("#catalog"), readProducts(), {
+  onOpen: (id, card) => detail.open(id, card),
+});
+initLanguage({
+  onChange: () => {
+    catalog.refresh();
+    detail.refresh();
+  },
+});
 initBanner(document.querySelector("#bannerCarousel"));
 
 // 进入页面即弹出价格说明

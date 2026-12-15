@@ -1,0 +1,17 @@
+---
+// 产品详情浮层的外壳：标题、规格、正文区域。内容由 scripts/detail.js 按需填充，
+// 首屏 HTML 只多了这一小段空结构，不含说明正文。
+---
+
+<dialog class="detail" id="productDetail" aria-labelledby="detailName">
+  <header class="detail-head">
+    <h2 class="detail-name" id="detailName"></h2>
+    <dl class="detail-specs"></dl>
+    <button class="detail-close" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m7 7 10 10M17 7 7 17"></path>
+      </svg>
+    </button>
+  </header>
+  <div class="detail-body"></div>
+</dialog>

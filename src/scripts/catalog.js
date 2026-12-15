@@ -10,7 +10,7 @@ const SEARCH_DEBOUNCE = 120; // 连续输入时合并翻页，避免每敲一个
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export function initCatalog(root, initialProducts = []) {
+export function initCatalog(root, initialProducts = [], { onOpen } = {}) {
   const searchInput = root.querySelector("#productSearch");
   const searchClear = root.querySelector("#searchClear");
   const categoryReel = root.querySelector("#categoryReel");
@@ -402,6 +402,50 @@ export function initCatalog(root, initialProducts = []) {
     const d = drag;
     drag = null;
     if (d.flipping && flip) tweenTo(0, 240); // 手势被系统接管（如开始纵向滚动）：回弹
+  });
+
+  // ---- 点击打开详情 -------------------------------------------------------
+  /*
+   * 与翻页手势共存：按下时记下卡片，抬起时位移 < TAP_SLOP_PX 才算点击；
+   * 一旦移动到手势判定的距离，松手时就不打开。
+   * 注意：touch 按下时 productStage 会 setPointerCapture，抬起事件的 target 变成 productStage，
+   * 所以卡片必须在 pointerdown 时取，不能在 pointerup 时用 event.target 找。
+   */
+  const TAP_SLOP_PX = 8;
+  let tap = null;
+
+  productStage.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const card = event.target.closest?.(".product-card");
+    tap = card && productGrid.contains(card)
+      ? { id: event.pointerId, card, x: event.clientX, y: event.clientY, moved: false }
+      : null;
+  });
+
+  productStage.addEventListener("pointermove", (event) => {
+    if (!tap || event.pointerId !== tap.id || tap.moved) return;
+    if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) >= TAP_SLOP_PX) tap.moved = true;
+  });
+
+  productStage.addEventListener("pointerup", (event) => {
+    if (!tap || event.pointerId !== tap.id) return;
+    const { card, moved } = tap;
+    tap = null;
+    if (!moved && card.isConnected) onOpen?.(card.dataset.id, card);
+  });
+
+  productStage.addEventListener("pointercancel", () => {
+    tap = null;
+  });
+
+  // 键盘：卡片可聚焦（role=button），Enter / 空格打开
+  productGrid.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest?.(".product-card");
+    if (!card || !productGrid.contains(card)) return;
+    event.preventDefault();
+    onOpen?.(card.dataset.id, card);
   });
 
   // ---- 产品列表 -----------------------------------------------------------

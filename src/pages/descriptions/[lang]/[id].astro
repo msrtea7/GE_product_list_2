@@ -1,0 +1,22 @@
+---
+// 产品说明的静态分片：每条产品、每种语言输出一个 HTML 片段（只有正文，没有 <html> 外壳）。
+// 首屏 HTML 不包含任何说明正文，浏览器在用户点击卡片时才按语言请求对应文件。
+import { getCollection, render } from "astro:content";
+
+// getStaticPaths 会被 Astro 单独抽出执行，所以常量必须写在函数内部
+export async function getStaticPaths() {
+  const SOURCES = { zh: "products-zh", en: "products-en" };
+  const paths = [];
+  for (const [lang, collection] of Object.entries(SOURCES)) {
+    for (const entry of await getCollection(collection)) {
+      paths.push({ params: { lang, id: entry.id }, props: { entry } });
+    }
+  }
+  return paths;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Content />

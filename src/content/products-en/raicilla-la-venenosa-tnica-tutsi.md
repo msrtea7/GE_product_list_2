@@ -1,0 +1,3 @@
+## Product Description
+
+For decades, Etnica Tutsi was unavailable in the market, a traditional spirit that was nearly lost to history. La Venenosa rediscovered and resurrected this long-lost spirit and is the only brand now producing it in tiny batches. It is brewed in the village of Mascota at an altitude of 1,500 meters. It is made from 100% wild agave Masparillo. The agave is baked in an underground oven, fired with wood, and then the cooked agave is manually ground with a wooden mallet. After that, it undergoes natural fermentation in a rock pit and is separately distilled in a Huichol still.

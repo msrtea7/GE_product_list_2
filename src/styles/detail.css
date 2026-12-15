@@ -1,0 +1,197 @@
+/* ==========================================================================
+   detail.css — 产品详情浮层（原生 <dialog>）与 md 说明正文的排版
+   视觉语言与 overlay.css / catalog.css 一致：纸色底、细线边框、衬线字体、无圆角。
+   ========================================================================== */
+
+.detail {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 2rem), 40rem);
+  max-inline-size: none;
+  max-block-size: min(80vh, 44rem);
+  max-block-size: min(80dvh, 44rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(35, 35, 31, 0.18);
+}
+
+.detail::backdrop {
+  background: rgba(35, 35, 31, 0.45);
+}
+
+/* 只在打开时用 flex：dialog 关闭时依靠 UA 的 display: none 隐藏 */
+.detail[open] {
+  display: flex;
+  flex-direction: column;
+  animation: detail-in 240ms ease both;
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---- 标题与规格 ---- */
+
+.detail-head {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.detail-name {
+  margin: 0;
+  padding-inline-end: 2.9rem;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.detail-close {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+  display: grid;
+  inline-size: 2.7rem;
+  block-size: 2.7rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.detail-close:hover {
+  background: rgba(35, 35, 31, 0.06);
+}
+
+/* 关闭按钮不显示红色焦点框 */
+.detail-close:focus,
+.detail-close:focus-visible {
+  outline: none;
+}
+
+.detail-close svg {
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  fill: none;
+  stroke: #77766f;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.detail-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0.9rem 0 0;
+}
+
+.detail-specs dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.detail-specs dd {
+  margin: 0.2rem 0 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 正文（可滚动区域）----
+   面板本身不滚动，只有正文滚。overscroll-behavior 防止滚到底后带动背景；
+   touch-action 只允许纵向滑动，不要套用遮罩上的 touch-action: none，否则长文无法滚动。 */
+.detail-body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  color: #292923;
+  font-size: 0.95rem;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+
+/* 留白产品：正文为空时整块隐藏，只剩规格 */
+.detail-body:empty {
+  display: none;
+}
+
+.detail-body > :first-child {
+  margin-top: 0;
+}
+
+.detail-body > :last-child {
+  margin-bottom: 0;
+}
+
+.detail-body p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+.detail-body h2,
+.detail-body h3 {
+  margin: 1.6em 0 0.6em;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+/* 二级标题不加下划线，靠更大的字号与上方留白区分层级 */
+.detail-body h2 {
+  margin: 2em 0 0.7em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-synthesis: weight; /* 只加载了 400 字重，允许浏览器合成加粗 */
+  letter-spacing: 0.02em;
+}
+
+.detail-body ul,
+.detail-body ol {
+  margin: 0 0 1em;
+  padding-inline-start: 1.25em;
+}
+
+.detail-body li {
+  margin-block: 0.3em;
+  padding-inline-start: 0.2em;
+}
+
+.detail-body li::marker {
+  color: var(--muted);
+}
+
+.detail-body strong {
+  color: var(--ink);
+  font-weight: 700;
+  font-synthesis: weight; /* 只加载了 400 字重，允许浏览器合成加粗 */
+}
+
+.detail-body em {
+  color: #5b5a53;
+}
+
+@media (max-width: 600px) {
+  .detail-body {
+    padding: 1rem;
+    font-size: 0.92rem;
+  }
+
+  .detail-head {
+    padding: 1rem 1rem 0.95rem;
+  }
+}
