@@ -6,8 +6,12 @@ import Catalog from "../components/Catalog.astro";
 import PriceNotice from "../components/PriceNotice.astro";
 import ProductDetail from "../components/ProductDetail.astro";
 import { normalizeSlides } from "../lib/banner.js";
-import products from "../data/products.json";
+import allProducts from "../data/products.json";
 import banner from "../data/banner.json";
+
+// ``hidden: true`` 的产品只保留数据/图片/说明，不在网页上展示。
+// 想重新上架时删掉对应条目的 hidden 字段即可。
+const products = allProducts.filter((product) => !product.hidden);
 
 const slides = normalizeSlides(banner);
 const preloadImage = slides[0]?.src;
